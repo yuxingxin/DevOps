@@ -1,12 +1,15 @@
+
+</think>
+
 # DevOps实践总结
 
 * **版本控制&协作开发**：Git命令操作、Gitlab、GitFlow工作流
 
-* **自动化构建和测试**：Maven、Gradle、Node、Cocoapods
+* 自动化构建和测试**：Maven、Gradle、Node、Cocoapods
 
-* **持续集成&交付**：Gitlab-CI，后期可以拓展到**Jenkins**
+* 持续集成&交付**：Gitlab-CI，后期可以拓展到**Jenkins**
 
-* **容器平台**：Docker、Ubuntu、CenterOS、Debian
+* 容器平台**：Docker、Ubuntu、CentOS、Debian
 
   后续要做的计划：
 
