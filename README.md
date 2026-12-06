@@ -1,4 +1,48 @@
-# DevOps实践总结
+# DevOps 实践总结
+
+- 在线阅读：<https://devops.yuxingxin.com>
+- 姊妹站点：<https://rxjava.yuxingxin.com>
+- 分支说明：
+  - `master`（当前分支）：纯 Markdown 文档仓库，适合直接在 GitHub 阅读与维护
+  - [`fumadocs`](https://github.com/yuxingxin/DevOps/tree/fumadocs)：基于 Fumadocs 的网站构建与 Cloudflare Workers 部署分支（网站更新与发布说明见该分支 `README.md`）
+
+## 文档目录
+
+### Git 知识
+- [介绍](docs/git.md)
+- [Git 安装与配置](docs/install.md)
+- [Git 基础操作](docs/basic.md)
+- [Git 分支操作](docs/branch.md)
+- [Git 标签操作](docs/tag.md)
+- [附录](docs/appendix.md)
+
+### 工作流
+- [介绍](docs/workflow.md)
+- [集中式工作流](docs/centralized.md)
+- [功能分支工作流](docs/feature.md)
+- [GitFlow 工作流](docs/gitflow.md)
+- [Forking 工作流](docs/forking.md)
+
+### GitLab
+- [介绍](docs/gitlab.md)
+- [账号注册](docs/signup.md)
+- [个人主页](docs/user-profile.md)
+- [群组主页](docs/group-profile.md)
+- [项目主页](docs/project-profile.md)
+- [问题 / Issue](docs/issue.md)
+- [合并请求](docs/merge-request.md)
+- [维基](docs/wiki.md)
+- [代码片段](docs/code-segment.md)
+
+### GitLab-CI
+- [介绍](docs/ci.md)
+- [基本概念](docs/concept.md)
+- [Runner 注册与配置](docs/configuration.md)
+- [关键字介绍](docs/keyword.md)
+
+---
+
+## 概览与实践纲要
 
 * **版本控制&协作开发**：Git命令操作、Gitlab、GitFlow工作流
 
