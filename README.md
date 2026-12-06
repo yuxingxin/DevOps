@@ -1,102 +1,152 @@
-# DevOps实践总结
+# DevOps 实践整理
 
-* **版本控制&协作开发**：Git命令操作、Gitlab、GitFlow工作流
+系统整理 Git 版本控制、团队协作工作流、GitLab 平台实战与 GitLab-CI 持续集成流水线实践。
 
-* **自动化构建和测试**：Maven、Gradle、Node、Cocoapods
+- 在线阅读：<https://devops.yuxingxin.com>
+- 姊妹站点（RxJava 中文版）：<https://rxjava.yuxingxin.com>
+- 技术栈：[Fumadocs](https://fumadocs.dev) + Next.js（`output: 'export'` 静态导出）+ Cloudflare Workers Static Assets
 
-* **持续集成&交付**：Gitlab-CI，后期可以拓展到**Jenkins**
+---
 
-* **容器平台**：Docker、Ubuntu、CenterOS、Debian
+## 目录结构
 
-  后续要做的计划：
+```text
+.
+├── app/
+│   ├── (home)/page.tsx         # 站点首页（Hero 与四大专题入口卡片）
+│   ├── api/search/route.ts     # 静态预渲染搜索索引（Orama/zbsearch 多语言）
+│   ├── docs/                   # 文档阅读页与布局
+│   ├── layout.tsx              # 全局 HTML、Metadata 与 no-referrer 设置
+│   └── global.css              # Tailwind CSS + Fumadocs 主题样式
+├── components/                 # 搜索弹窗、MDX 组件与 Provider
+├── content/
+│   └── docs/
+│       ├── index.md            # 文档导览首页（/docs）
+│       ├── meta.json           # 左侧根导航顺序
+│       ├── git/                # Git 知识（含 meta.json）
+│       ├── workflow/           # 工作流（含 meta.json）
+│       ├── gitlab/             # GitLab（含 meta.json）
+│       └── gitlab-ci/          # GitLab-CI（含 meta.json）
+├── lib/
+│   ├── shared.ts               # 站点名称、GitHub 仓库配置与 OG 路由
+│   ├── layout.shared.tsx       # 顶部导航栏与外链配置
+│   └── source.ts               # Fumadocs 内容源加载与 MDX/Markdown 配置
+├── next.config.mjs             # Next.js 静态导出配置
+└── wrangler.jsonc              # Cloudflare Workers 静态资源与自定义域名配置
+```
 
-* 监控、警告&分析：zabbix
+---
 
-* 日志管理：syslog —&gt; LogStash
+## 本地开发与预览
 
-* 配置管理等![](https://ws3.sinaimg.cn/large/006tNc79ly1fjj3mmpqhvj31kw0zkatq.jpg)
+环境要求：**Node.js >= 20**、**pnpm 11+**、**Wrangler CLI**（用于部署到 Cloudflare）。
 
-* 1.代码仓库
+```bash
+# 1. 安装依赖
+pnpm install
 
-  * 以Git工具实现的团队内部代码共享仓库
+# 2. 启动本地开发服务器（支持热更新）
+pnpm dev
+```
 
-  * 分支保护和权限控制,可轻松地管理和审查成员代码;
+打开 `http://localhost:3000` 即可预览首页与文档。
 
-  * 详细的数据统计,清晰了解团队成员的贡献和提交情况;
+常用检查命令：
 
-* 2.编译构建
+```bash
+# 类型检查（Next.js route types + TypeScript）
+pnpm run types:check
 
-  * 提供的通用构建环境将源代码打包成产品
+# 构建纯静态产物到 out/
+pnpm build
 
-  * 通过脚本命令完成代码编译，生成最终产品
+# 模拟 Cloudflare Workers 线上静态资源路由本地预览
+wrangler dev
+```
 
-  * 无论docker镜像、APK、Jar包都会有被永久保存到服务器，提供随时下载
+---
 
-  * 提交代码即可自动完成构建，实现快速迭代
+## 更新与维护网站内容
 
-* 3.产品版本
+### 1. 修改现有文档
 
-  * 构建后的产品将依据项目类型而储存在不同的仓库中
+直接编辑 `content/docs/` 下对应的 `.md` 文件（例如 `content/docs/git/branch.md`）。
 
-  * 不限量存放产品历史版本,无视服务器环境之间的差异一键部署;
+每篇文档顶部需保留 YAML Frontmatter 中的 `title`（决定页面主标题与侧边栏显示名称）：
 
-* 4.部署管理
+```markdown
+---
+title: "Git 分支操作"
+---
 
-  * 推荐Docker技术，自动将应用部署到服务器
+正文内容……
+```
 
-  * 原来需要几个小时才能部署一次，现在只需要几分钟进行简单配置即可完成一次部署;
+> **提示**：请保持普通文档为 `.md` 后缀（而非 `.mdx`）。Fumadocs 会以标准 Markdown 解析 `.md`，正文中的代码泛型、尖括号 `<...>` 或 HTML 片段不会触发 MDX JSX 编译报错。如确实需要使用 Fumadocs 自定义 React 组件（如 `<Cards>`、`<Callout>`），再将对应文件改为 `.mdx`。
 
-  * 只需要提交代码，稍等几分钟即可完成一次版本迭代;
+### 2. 新增文档页面
 
-* 5.集群管理
-
-  * 基于Kubernetes集群技术轻松管理数千台服务器
-
-  * 部署环境安全隔离，可在同一集群部署多个应用；
-
-  * 同时管理多台服务器，同时监控每一台服务器；
-
-  * 分布式处理、负载均衡、服务器状态、应用状态数据集中在一起，轻松查看和管理每一台服务器；
-
-### Workflow\(工作流\)
-
-
-1. master分支只用来做合并，合并来自develop分支的内容，测试通过会把develop分支内容合并到master分支上
-
-2. 运维每次从master分支取出来最新版本做部署
-
-3.  开发人员每次都从develop分支检出feature**(功能)**分支做开发，开发完成以后提交MR(Merge Request 相当于Github的Pull Request)，开发组长review code之后合并入develop分支，开发人员删除该feature分支，当有新的功能需求时，重复做上述工作:
-
-   > 新功能需求到来——>检出feature分支 ——> 开发——>完成后提交MR——>组长review code——>合并入develop分支——> 开发人员删除feature分支
-
-4. 开发组长push到develop分支后开始由自动化任务做构建，(单元)测试等工作，这一过程一直循坏持续，直到功能开发完成，也称为**持续集成(Continuous Integration)**：它强调开发人员提交了新代码之后，立刻进行构建、（单元）测试。根据测试结果，我们可以确定新代码和原有代码能否正确地集成在一起。
-
-   ![](https://ws3.sinaimg.cn/large/006tNc79ly1fjnpyome2kj30go07cdgf.jpg)
-
-5. 发布测试版本：根据产品人员那边进度来安排测试版本发布，发布工作由各开发组长执行，打tag标签
-
+1. 在目标专题目录下新建 `.md` 文件，例如 `content/docs/gitlab-ci/docker-runner.md`，并在顶部填写 `title` Frontmatter。
+2. 打开该目录的 `meta.json`（如 `content/docs/gitlab-ci/meta.json`），将新文件的文件名（不含 `.md` 后缀）加入到 `pages` 数组中，以确定侧边栏顺序：
+   ```json
+   {
+     "title": "GitLab-CI",
+     "pages": ["ci", "concept", "configuration", "keyword", "docker-runner"]
+   }
    ```
-   git tag v1.0.1  如有必要可加上构建次数,如:v1.0.0.1  其中最后一位作为构建版本，递增
-   ```
+   如果不加入 `meta.json`，页面仍可通过 URL 访问，但不会按预期顺序固定在侧边栏中。
 
-   > 版本的五个阶段(Base、Alpha、Beta、RC、Release)：
-   >
-   > **Base**：此版本表示该软件仅仅是一个假页面链接，通常包括所有的功能和页面布局，但是页面中的功能都没有做完整的实现，只是做为整体网站的一个基础架构。
-   >
-   > **Alpha** ：软件的初级版本，表示该软件在此阶段以实现软件功能为主，通常只在软件开发者内部交流，一般而言，该版本软件的Bug较多，需要继续修改，是测试版本。测试    人员提交Bug经开发人员修改确认之后，发布到测试网址让测试人员测试，此时可将软件版本标注为alpha版。
-   >
-   > **Beta** ：该版本相对于Alpha 版已经有了很大的进步，消除了严重错误，但还需要经过多次    测试来进一步消除，此版本主要的修改对象是软件的UI。修改的的Bug 经测试人    员测试确认后可发布到外网上，此时可将软件版本标注为 beta版。
-   >
-   > **RC** ：该版本已经相当成熟了，基本上不存在导致错误的Bug，与即将发行的正式版本相差无几。
-   >
-   > **Release**：该版本意味“最终版本”，在前面版本的一系列测试版之后，终归会有一个正式的版本，是最终交付用户使用的一个版本。该版本有时也称标准版。
+### 3. 新增专题分类
 
-6. 部署测试服务器也由自动化任务来做，触发这一动作的指令，即为我们的打版本命令，这个过程一直循环迭代直到测试完成，也称为**持续交付(Continuous Delivery)**：它是在持续集成的基础上，将集成后的代码部署到更贴近真实运行环境的「类生产环境」（*production-like environments*）中或者说是测试环境中去。
+1. 在 `content/docs/` 下新建目录（例如 `content/docs/docker/`），添加 `.md` 文件和 `docker/meta.json`。
+2. 在根级 `content/docs/meta.json` 的 `pages` 中加入 `"docker"`。
+3. 如需在网站首页展示新专题卡片，同步编辑 `app/(home)/page.tsx` 中的 `sections` 数组。
 
-   ![](https://ws4.sinaimg.cn/large/006tNc79ly1fjnpzejypuj30go0ccmyh.jpg)
+### 4. 图片资源维护
 
-7. 测试完成后，即进入版本的Beta阶段，发布外网，针对开发组长要做的工作就是，把版本合并入master分支，由运维人员从master分支上取出该版本部署，这过程一直持续下去，即为版本迭代；如果我们将整个运维发布 过程也交由自动化任务来做，那就是**持续部署(Continuous Deployment)**：它是在持续交付的基础上，把产品部署到生产环境的过程自动化。
+- 当前仓库部分历史文档仍引用外部图床链接（如 `sinaimg.cn`），`app/layout.tsx` 已配置 `<meta name="referrer" content="no-referrer" />`，且 `lib/source.ts` 已设置 `remarkImageOptions: { external: false }` 避免历史死链中断构建。
+- **新增或替换图片时推荐改用本地静态资源**：在仓库根目录创建 `public/images/`，放入图片（如 `public/images/pipeline.png`），然后在 Markdown 中以绝对路径引用：
+  ```markdown
+  ![CI 流程图](/images/pipeline.png)
+  ```
 
-   ![](https://ws4.sinaimg.cn/large/006tNc79ly1fjnpzn1o6hj30go0ccq48.jpg)
+### 5. 修改导航、站点标题或域名
 
-8. 后续的工作就是我们一直不断的修复，迭代版本，将版本阶段从**RC阶段**过渡到**Release阶段**的过程。
+- **站点名称 / GitHub 编辑链接**：修改 `lib/shared.ts` 中的 `appName` 和 `gitConfig`。
+- **顶部导航链接**：修改 `lib/layout.shared.tsx` 中的 `links`。
+- **域名配置**：修改 `app/layout.tsx` 中的 `metadataBase` 与 `wrangler.jsonc` 中的 `routes`：
+  ```jsonc
+  "routes": [
+    {
+      "pattern": "devops.yuxingxin.com",
+      "custom_domain": true
+    }
+  ]
+  ```
+
+---
+
+## 发布上线与同步 GitHub
+
+### 1. 发布到 Cloudflare Workers
+
+确保本机已登录对应的 Cloudflare 账号（可通过 `wrangler whoami` 确认，未登录可运行 `wrangler login`）：
+
+```bash
+pnpm deploy
+```
+
+该命令会依次执行：
+1. `pnpm build`：生成最新的静态 HTML、CSS/JS、OG 图片及 `/api/search` 静态搜索索引到 `out/` 目录。
+2. `wrangler deploy`：将 `out/` 上传至 Cloudflare Workers（`devops-docs`）并自动维护 `devops.yuxingxin.com` 自定义域与 HTTPS 证书。
+
+### 2. 提交并推送源码到 GitHub
+
+`out/`、`.source/`、`.next/` 和 `.wrangler/` 均已加入 `.gitignore`，无需提交构建产物：
+
+```bash
+git status
+git add .
+git commit -m "docs: update content"
+git push origin master
+```
