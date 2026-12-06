@@ -4,6 +4,9 @@
 
 - 在线阅读：<https://devops.yuxingxin.com>
 - 姊妹站点（RxJava 中文版）：<https://rxjava.yuxingxin.com>
+- 分支说明：
+  - `fumadocs`（当前分支）：用于网站构建、本地预览与 Cloudflare Workers 部署
+  - [`master`](https://github.com/yuxingxin/DevOps/tree/master)：保留纯 Markdown 文档仓库，便于直接在 GitHub 上阅读与维护原文
 - 技术栈：[Fumadocs](https://fumadocs.dev) + Next.js（`output: 'export'` 静态导出）+ Cloudflare Workers Static Assets
 
 ---
@@ -142,11 +145,13 @@ pnpm deploy
 
 ### 2. 提交并推送源码到 GitHub
 
-`out/`、`.source/`、`.next/` 和 `.wrangler/` 均已加入 `.gitignore`，无需提交构建产物：
+请确保当前处于 `fumadocs` 分支；`out/`、`.source/`、`.next/` 和 `.wrangler/` 均已加入 `.gitignore`，无需提交构建产物：
 
 ```bash
 git status
 git add .
 git commit -m "docs: update content"
-git push origin master
+git push origin fumadocs
 ```
+
+> 若希望 `master` 分支上的纯 Markdown 文档也保持同步，请同步更新 `master` 分支下 `docs/` 对应的 `.md` 文件。

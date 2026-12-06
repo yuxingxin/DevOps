@@ -7,7 +7,7 @@ export const docsImageRoute = '/og/docs';
 export const gitConfig = {
   user: 'yuxingxin',
   repo: "DevOps",
-  branch: 'master',
+  branch: 'fumadocs',
 };
 
 const getImageUrl = createGetUrl(docsImageRoute);
