@@ -1,0 +1,9 @@
+{
+  "title": "GitLab-CI",
+  "pages": [
+    "ci",
+    "concept",
+    "configuration",
+    "keyword"
+  ]
+}

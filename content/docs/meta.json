@@ -1,0 +1,10 @@
+{
+  "title": "DevOps 实践",
+  "pages": [
+    "index",
+    "git",
+    "workflow",
+    "gitlab",
+    "gitlab-ci"
+  ]
+}

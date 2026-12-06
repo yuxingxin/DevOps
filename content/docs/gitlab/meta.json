@@ -1,0 +1,14 @@
+{
+  "title": "GitLab",
+  "pages": [
+    "gitlab",
+    "signup",
+    "user-profile",
+    "group-profile",
+    "project-profile",
+    "issue",
+    "merge-request",
+    "wiki",
+    "code-segment"
+  ]
+}
